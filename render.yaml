@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: video-processor
+    env: docker
+    plan: standard
+    healthCheckPath: /
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.11.0
+    disk:
+      name: video-processor-disk
+      mountPath: /app/data
+      sizeGB: 10

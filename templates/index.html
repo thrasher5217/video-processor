@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Processor - Jesus vs The Devil</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #2d3748;
+        }
+        
+        .upload-zone {
+            border: 3px dashed #cbd5e0;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            background: #f7fafc;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-zone:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+        
+        .upload-zone.dragover {
+            border-color: #667eea;
+            background: #e6fffa;
+        }
+        
+        .upload-zone h3 {
+            font-size: 20px;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .upload-zone p {
+            color: #718096;
+            margin-bottom: 15px;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        
+        .btn:hover:not(:disabled) {
+            background: #5568d3;
+        }
+        
+        .btn:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+        }
+        
+        .btn-success {
+            background: #48bb78;
+        }
+        
+        .btn-success:hover:not(:disabled) {
+            background: #38a169;
+        }
+        
+        .btn-danger {
+            background: #f56565;
+        }
+        
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+        
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+        
+        .accounts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .account-card {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .account-card h3 {
+            margin-bottom: 15px;
+            color: #2d3748;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .file-count {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+        
+        .upload-mini {
+            border: 2px dashed #cbd5e0;
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+        
+        .upload-mini:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+        
+        .upload-mini.dragover {
+            border-color: #667eea;
+            background: #e6fffa;
+        }
+        
+        .upload-mini p {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+        
+        .processing-status {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .processing-status.active {
+            background: #fffaf0;
+            border-color: #ed8936;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.9; }
+        }
+        
+        .progress-bar {
+            background: #e2e8f0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .logs-container {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-idle {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .status-processing {
+            background: #feebc8;
+            color: #c05621;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .info-box {
+            background: #ebf8ff;
+            border: 1px solid #90cdf4;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .info-box h4 {
+            color: #2c5282;
+            margin-bottom: 8px;
+        }
+        
+        .info-box ul {
+            margin-left: 20px;
+            color: #2d3748;
+        }
+        
+        .info-box li {
+            margin-bottom: 5px;
+        }
+        
+        .download-section {
+            background: #f0fff4;
+            border: 2px solid #9ae6b4;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .download-section h3 {
+            color: #22543d;
+            margin-bottom: 15px;
+        }
+        
+        .download-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Video Processor</h1>
+            <p>Multi-Account Video Editor for Jesus vs The Devil Series</p>
+            <p style="font-size: 14px; opacity: 0.8; margin-top: 5px;">Drop files → Process → Download results</p>
+        </div>
+        
+        <div class="content">
+            
+            <!-- Processing Status -->
+            <div class="section">
+                <h2>📊 Processing Status</h2>
+                <div class="processing-status {% if processing_status.is_processing %}active{% endif %}" id="statusContainer">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <strong>Status:</strong>
+                        <span class="status-badge {% if processing_status.is_processing %}status-processing{% else %}status-idle{% endif %}" id="statusBadge">
+                            {% if processing_status.is_processing %}Processing{% else %}Idle{% endif %}
+                        </span>
+                    </div>
+                    
+                    <div id="processingDetails" class="{% if not processing_status.is_processing %}hidden{% endif %}">
+                        <div style="margin-top: 15px;">
+                            <div>Current Account: <strong id="currentAccount">{{ processing_status.current_account or 'N/A' }}</strong></div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressBar" style="width: 0%;">
+                                    <span id="progressText">0 / 0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Upload Audio Section -->
+            <div class="section">
+                <h2>🎵 Step 1: Upload Shared Audio Files</h2>
+                <div class="info-box">
+                    <h4>ℹ️ Audio files are shared across ALL accounts</h4>
+                    <ul>
+                        <li>Upload MP3, WAV, M4A, AAC, or FLAC files</li>
+                        <li>Currently uploaded: <strong id="audioCountDisplay">{{ audio_count }}</strong> files</li>
+                    </ul>
+                </div>
+                <div class="upload-zone" id="audioUploadZone" onclick="document.getElementById('audioFileInput').click()">
+                    <div class="upload-icon">🎵</div>
+                    <h3>Drop Audio Files Here</h3>
+                    <p>or click to browse</p>
+                    <input type="file" id="audioFileInput" class="hidden" multiple accept=".mp3,.wav,.m4a,.aac,.flac">
+                </div>
+                <div style="margin-top: 10px; text-align: center;">
+                    <button class="btn btn-danger btn-small" onclick="deleteAudio()">Clear All Audio</button>
+                </div>
+            </div>
+            
+            <!-- Accounts Section -->
+            <div class="section">
+                <h2>👥 Step 2: Upload Files for Each Account</h2>
+                <div class="info-box">
+                    <h4>ℹ️ For each account you need:</h4>
+                    <ul>
+                        <li><strong>A-Roll videos:</strong> Source clips (3-second segments will be extracted)</li>
+                        <li><strong>Product videos:</strong> Clips to be edited (will be processed with 2-clip effect)</li>
+                    </ul>
+                </div>
+                
+                <div class="accounts-grid" id="accountsGrid">
+                    {% for account in accounts %}
+                    <div class="account-card">
+                        <h3>
+                            {{ account.name }}
+                            <button class="btn btn-danger btn-small" onclick="deleteAccount('{{ account.name }}')">Delete</button>
+                        </h3>
+                        
+                        <div class="upload-mini" onclick="uploadForAccount('{{ account.name }}', 'aroll')">
+                            <p><strong>A-Roll Videos</strong> <span class="file-count">{{ account.aroll_count }}</span></p>
+                            <p style="font-size: 12px;">Drop or click to upload</p>
+                        </div>
+                        
+                        <div class="upload-mini" onclick="uploadForAccount('{{ account.name }}', 'product')">
+                            <p><strong>Product Videos</strong> <span class="file-count">{{ account.product_count }}</span></p>
+                            <p style="font-size: 12px;">Drop or click to upload</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div style="text-align: center;">
+                    <button class="btn" onclick="createNewAccount()">➕ Add New Account</button>
+                </div>
+            </div>
+            
+            <!-- Processing Section -->
+            <div class="section">
+                <h2>🚀 Step 3: Process Videos</h2>
+                <div style="text-align: center;">
+                    <button class="btn btn-success" onclick="startProcessing()" 
+                            style="font-size: 18px; padding: 15px 40px;"
+                            id="startBtn" {% if processing_status.is_processing %}disabled{% endif %}>
+                        ▶️ Start Processing All Accounts
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Download Section -->
+            <div class="section" id="downloadSection" style="display: {% if processing_status.output_files %}block{% else %}none{% endif %};">
+                <h2>📥 Step 4: Download Results</h2>
+                <div class="download-section">
+                    <h3>✅ Processing Complete!</h3>
+                    <div class="download-buttons" id="downloadButtons">
+                        <button class="btn btn-success" onclick="downloadAll()">📦 Download All Videos (ZIP)</button>
+                    </div>
+                    <div id="accountDownloads" style="margin-top: 15px;"></div>
+                </div>
+            </div>
+            
+            <!-- Logs -->
+            <div class="section">
+                <h2>📝 Processing Logs</h2>
+                <div class="logs-container" id="logsContainer">
+                    {% for log in processing_status.logs %}
+                    <div class="log-entry">{{ log }}</div>
+                    {% endfor %}
+                    {% if not processing_status.logs %}
+                    <div style="color: #718096; text-align: center; padding: 20px;">
+                        No logs yet. Start processing to see logs here.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hidden file input for account uploads -->
+    <input type="file" id="accountFileInput" class="hidden" multiple accept=".mp4,.mov,.avi,.mkv">
+    
+    <script>
+        let currentUploadAccount = null;
+        let currentUploadType = null;
+        
+        // Audio upload handling
+        const audioZone = document.getElementById('audioUploadZone');
+        const audioInput = document.getElementById('audioFileInput');
+        
+        audioZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            audioZone.classList.add('dragover');
+        });
+        
+        audioZone.addEventListener('dragleave', () => {
+            audioZone.classList.remove('dragover');
+        });
+        
+        audioZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            audioZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            uploadAudioFiles(files);
+        });
+        
+        audioInput.addEventListener('change', (e) => {
+            uploadAudioFiles(e.target.files);
+        });
+        
+        function uploadAudioFiles(files) {
+            const formData = new FormData();
+            for (let file of files) {
+                formData.append('files[]', file);
+            }
+            
+            fetch('/upload/audio', {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(data => {
+                alert(`Uploaded ${data.uploaded} audio files`);
+                refreshAccounts();
+            })
+            .catch(err => {
+                alert('Upload failed: ' + err);
+            });
+        }
+        
+        function uploadForAccount(accountName, folderType) {
+            currentUploadAccount = accountName;
+            currentUploadType = folderType;
+            document.getElementById('accountFileInput').click();
+        }
+        
+        document.getElementById('accountFileInput').addEventListener('change', (e) => {
+            const files = e.target.files;
+            const formData = new FormData();
+            
+            for (let file of files) {
+                formData.append('files[]', file);
+            }
+            
+            fetch(`/upload/account/${currentUploadAccount}/${currentUploadType}`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(data => {
+                alert(`Uploaded ${data.uploaded} files to ${currentUploadAccount} - ${currentUploadType}`);
+                refreshAccounts();
+            })
+            .catch(err => {
+                alert('Upload failed: ' + err);
+            });
+            
+            e.target.value = '';
+        });
+        
+        function createNewAccount() {
+            const name = prompt('Enter account name:');
+            if (name) {
+                // Just trigger an upload which will create the folder
+                uploadForAccount(name, 'aroll');
+            }
+        }
+        
+        function deleteAccount(accountName) {
+            if (!confirm(`Delete account "${accountName}" and all its files?`)) {
+                return;
+            }
+            
+            fetch(`/delete/account/${accountName}`, {method: 'POST'})
+                .then(r => r.json())
+                .then(() => {
+                    refreshAccounts();
+                });
+        }
+        
+        function deleteAudio() {
+            if (!confirm('Delete all audio files?')) {
+                return;
+            }
+            
+            fetch('/delete/audio', {method: 'POST'})
+                .then(r => r.json())
+                .then(() => {
+                    refreshAccounts();
+                });
+        }
+        
+        function refreshAccounts() {
+            fetch('/accounts')
+                .then(r => r.json())
+                .then(data => {
+                    // Update audio count
+                    document.getElementById('audioCountDisplay').textContent = data.audio_count;
+                    
+                    // Update accounts grid
+                    const grid = document.getElementById('accountsGrid');
+                    grid.innerHTML = '';
+                    
+                    data.accounts.forEach(account => {
+                        const card = document.createElement('div');
+                        card.className = 'account-card';
+                        card.innerHTML = `
+                            <h3>
+                                ${account.name}
+                                <button class="btn btn-danger btn-small" onclick="deleteAccount('${account.name}')">Delete</button>
+                            </h3>
+                            
+                            <div class="upload-mini" onclick="uploadForAccount('${account.name}', 'aroll')">
+                                <p><strong>A-Roll Videos</strong> <span class="file-count">${account.aroll_count}</span></p>
+                                <p style="font-size: 12px;">Drop or click to upload</p>
+                            </div>
+                            
+                            <div class="upload-mini" onclick="uploadForAccount('${account.name}', 'product')">
+                                <p><strong>Product Videos</strong> <span class="file-count">${account.product_count}</span></p>
+                                <p style="font-size: 12px;">Drop or click to upload</p>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                });
+        }
+        
+        function startProcessing() {
+            if (!confirm('Start processing all accounts? This may take a while.')) {
+                return;
+            }
+            
+            fetch('/process/start', {method: 'POST'})
+                .then(r => r.json())
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                    } else {
+                        document.getElementById('startBtn').disabled = true;
+                        updateStatus();
+                    }
+                })
+                .catch(err => alert('Error: ' + err));
+        }
+        
+        function updateStatus() {
+            fetch('/status')
+                .then(r => r.json())
+                .then(status => {
+                    const isProcessing = status.is_processing;
+                    
+                    // Update badge
+                    const badge = document.getElementById('statusBadge');
+                    if (badge) {
+                        badge.textContent = isProcessing ? 'Processing' : 'Idle';
+                        badge.className = 'status-badge ' + (isProcessing ? 'status-processing' : 'status-idle');
+                    }
+                    
+                    // Update container
+                    const container = document.getElementById('statusContainer');
+                    if (container) {
+                        container.className = 'processing-status' + (isProcessing ? ' active' : '');
+                    }
+                    
+                    // Show/hide processing details
+                    const details = document.getElementById('processingDetails');
+                    if (details) {
+                        details.className = isProcessing ? '' : 'hidden';
+                    }
+                    
+                    // Update progress
+                    if (isProcessing) {
+                        const currentAccount = document.getElementById('currentAccount');
+                        if (currentAccount) {
+                            currentAccount.textContent = status.current_account || 'N/A';
+                        }
+                        
+                        const progressBar = document.getElementById('progressBar');
+                        const progressText = document.getElementById('progressText');
+                        if (progressBar && status.total > 0) {
+                            const percent = (status.progress / status.total) * 100;
+                            progressBar.style.width = percent + '%';
+                            progressText.textContent = status.progress + ' / ' + status.total;
+                        }
+                    }
+                    
+                    // Update button
+                    const startBtn = document.getElementById('startBtn');
+                    if (startBtn) {
+                        startBtn.disabled = isProcessing;
+                    }
+                    
+                    // Show download section if there are output files
+                    if (status.output_files && status.output_files.length > 0 && !isProcessing) {
+                        document.getElementById('downloadSection').style.display = 'block';
+                        
+                        // Group by account
+                        const accountGroups = {};
+                        status.output_files.forEach(file => {
+                            if (!accountGroups[file.account]) {
+                                accountGroups[file.account] = [];
+                            }
+                            accountGroups[file.account].push(file);
+                        });
+                        
+                        // Create download buttons for each account
+                        const accountDownloads = document.getElementById('accountDownloads');
+                        accountDownloads.innerHTML = '<p style="margin-bottom: 10px;">Or download by account:</p>';
+                        
+                        Object.keys(accountGroups).forEach(account => {
+                            const btn = document.createElement('button');
+                            btn.className = 'btn btn-small';
+                            btn.style.margin = '5px';
+                            btn.textContent = `📁 ${account} (${accountGroups[account].length} videos)`;
+                            btn.onclick = () => downloadAccount(account);
+                            accountDownloads.appendChild(btn);
+                        });
+                    }
+                });
+        }
+        
+        function updateLogs() {
+            fetch('/logs')
+                .then(r => r.json())
+                .then(data => {
+                    const container = document.getElementById('logsContainer');
+                    if (container && data.logs && data.logs.length > 0) {
+                        container.innerHTML = data.logs.map(log => 
+                            `<div class="log-entry">${log}</div>`
+                        ).join('');
+                        container.scrollTop = container.scrollHeight;
+                    }
+                });
+        }
+        
+        function downloadAll() {
+            window.location.href = '/download/all';
+        }
+        
+        function downloadAccount(accountName) {
+            window.location.href = '/download/' + accountName;
+        }
+        
+        // Auto-update status and logs
+        setInterval(() => {
+            updateStatus();
+            updateLogs();
+        }, 2000);
+        
+        // Add drag and drop to mini upload zones
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.upload-mini').forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.add('dragover');
+                });
+                
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('dragover');
+                });
+                
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.remove('dragover');
+                    zone.click();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
